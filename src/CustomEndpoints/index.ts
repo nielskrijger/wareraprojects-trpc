@@ -28,6 +28,7 @@ export type {
 export type {
 	ElectionCandidate,
 	ElectionCustomEndpoints,
+	ElectionGetElectionInput,
 	ElectionGetElectionsInput,
 	ElectionGetElectionsResponse,
 	ElectionListItem
@@ -46,9 +47,13 @@ export type {
 
 export type {
 	PublicTradingOrder,
+	TopTradingOrder,
+	TopTradingOrders,
 	TradingOrderCustomEndpoints,
 	TradingOrderGetPublicOrdersByOwnerInput,
-	TradingOrderGetPublicOrdersByOwnerResponse
+	TradingOrderGetPublicOrdersByOwnerResponse,
+	TradingOrderGetTopOrdersPerItemCodeInput,
+	TradingOrderGetTopOrdersPerItemCodeResponse
 } from "./TradingOrder";
 
 export type {
@@ -56,6 +61,7 @@ export type {
 	WorkGetStatsByCompanyInput,
 	WorkGetStatsByUserIdInput,
 	WorkGetStatsByWorkerAndCompanyInput,
+	WorkGetStatsByWorkerInput,
 	WorkStatsItem
 } from "./Work";
 
@@ -68,8 +74,12 @@ export type {
 } from "./WorkOffer";
 
 export type {
+	Tournament,
 	TournamentCustomEndpoints,
+	TournamentGetByIdInput,
 	TournamentGetLastTournamentResponse,
+	TournamentGetManyPaginatedInput,
+	TournamentGetManyPaginatedResponse,
 	TournamentTeamGetByIdInput,
 	TournamentTeamGetByTournamentIdInput,
 	TournamentTeam,
@@ -78,7 +88,86 @@ export type {
 	TournamentRegistered
 } from "./Tournament";
 
+export type {
+	ArticleInteractionByArticleInput,
+	ArticleInteractionCustomEndpoints,
+	ArticleInteractionUser
+} from "./ArticleInteraction";
+
+export type {
+	CountryCustomEndpoints,
+	CountryDefensivePact,
+	CountryDiplomacy,
+	CountryDiplomacyGetByCountryInput,
+	CountryGetUnrestDataInput,
+	CountrySwornEnemy,
+	CountryUnrestData
+} from "./Country";
+
+export type { GameConfigCustomEndpoints } from "./GameConfig";
+
+export type {
+	GiveawayCustomEndpoints,
+	GiveawayGetManyPaginatedInput,
+	GiveawayGetManyPaginatedResponse,
+	GiveawayListItem
+} from "./Giveaway";
+
+export type {
+	ItemTrading,
+	ItemTradingCustomEndpoints,
+	ItemTradingGetItemTradingInput,
+	ItemTradingOrder,
+	ItemTradingValue
+} from "./ItemTrading";
+
+export type {
+	MercenaryContractAuctionCustomEndpoints,
+	MercenaryContractAuctionGetActiveAuctionsResponse
+} from "./MercenaryContractAuction";
+
+export type {
+	MuCustomEndpoints,
+	MuGetReputationBuyStatusInput,
+	MuReputationBuyStatus
+} from "./Mu";
+
+export type {
+	SanctionCustomEndpoints,
+	SanctionData,
+	SanctionGetPaginatedInput,
+	SanctionGetPaginatedResponse,
+	SanctionListItem
+} from "./Sanction";
+
+export type { SearchCustomEndpoints, SearchUsersInput } from "./Search";
+
+export type {
+	ShopCustomEndpoints,
+	ShopGift,
+	ShopSubscribedUser,
+	ShopTopGiftGiver
+} from "./Shop";
+
+export type {
+	War,
+	WarCustomEndpoints,
+	WarGetByIdInput,
+	WarSide
+} from "./War";
+
+import type { ArticleInteractionCustomEndpoints } from "./ArticleInteraction";
 import type { CompanyCustomEndpoints } from "./Company";
+import type { CountryCustomEndpoints } from "./Country";
+import type { GameConfigCustomEndpoints } from "./GameConfig";
+import type { GiveawayCustomEndpoints } from "./Giveaway";
+import type { ItemTradingCustomEndpoints } from "./ItemTrading";
+import type { MercenaryContractAuctionCustomEndpoints } from "./MercenaryContractAuction";
+import type { MuCustomEndpoints } from "./Mu";
+import type { SanctionCustomEndpoints } from "./Sanction";
+import type { SearchCustomEndpoints } from "./Search";
+import type { ShopCustomEndpoints } from "./Shop";
+import type { WarCustomEndpoints } from "./War";
 import type { DonationCustomEndpoints } from "./Donation";
 import type { ElectionCustomEndpoints } from "./Election";
 import type { GameStatCustomEndpoints } from "./GameStat";
@@ -99,4 +188,15 @@ export type WarEraCustomEndpoints =
 	& TradingOrderCustomEndpoints
 	& WorkCustomEndpoints
 	& WorkOfferCustomEndpoints
-	& TournamentCustomEndpoints;
+	& TournamentCustomEndpoints
+	& ArticleInteractionCustomEndpoints
+	& CountryCustomEndpoints
+	& GameConfigCustomEndpoints
+	& GiveawayCustomEndpoints
+	& ItemTradingCustomEndpoints
+	& MercenaryContractAuctionCustomEndpoints
+	& MuCustomEndpoints
+	& SanctionCustomEndpoints
+	& SearchCustomEndpoints
+	& ShopCustomEndpoints
+	& WarCustomEndpoints;

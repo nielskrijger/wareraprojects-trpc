@@ -17,6 +17,10 @@ export type WorkGetStatsByWorkerAndCompanyInput = {
 	timezone: string;
 };
 
+export type WorkGetStatsByWorkerInput = {
+	workerId: string;
+};
+
 export type WorkStatsItem = {
 	dailyDate: string;
 	total: number;
@@ -37,6 +41,10 @@ export type WorkCustomEndpoints = {
 	};
 	"work.getStatsByWorkerAndCompany": {
 		input: WorkGetStatsByWorkerAndCompanyInput;
+		output: WorkStatsItem[];
+	};
+	"work.getStatsByWorker": {
+		input: WorkGetStatsByWorkerInput;
 		output: WorkStatsItem[];
 	};
 };

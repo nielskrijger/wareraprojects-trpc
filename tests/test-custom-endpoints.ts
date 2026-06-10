@@ -91,6 +91,44 @@ async function getTournamentTeamId(): Promise<string> {
 	return cachedTournamentTeamId;
 }
 
+let cachedArticleId: string | undefined;
+async function getArticleId(): Promise<string> {
+	if (cachedArticleId) return cachedArticleId;
+	const articles = await client.article.getArticlesPaginated({ type: "last", limit: 20 });
+	const articleId = articles.items?.[0]?._id;
+	assert(articleId, "expected at least one article to test articleInteraction endpoints");
+	cachedArticleId = articleId;
+	return cachedArticleId;
+}
+
+let cachedElectionId: string | undefined;
+async function getElectionId(): Promise<string> {
+	if (cachedElectionId) return cachedElectionId;
+	const elections = await client.election.getElections({ limit: 100, countryId, direction: "forward" });
+	const electionId = elections.items?.[0]?._id;
+	assert(electionId, "expected at least one election to test election.getElection");
+	cachedElectionId = electionId;
+	return cachedElectionId;
+}
+
+let cachedWarId: string | undefined;
+async function getWarId(): Promise<string> {
+	if (cachedWarId) return cachedWarId;
+	const events = await client.event.getEventsPaginated({ limit: 50, eventTypes: ["warDeclared"] });
+	for (const event of events.items ?? []) {
+		const war = (event as JsonRecord)?.data?.war;
+		if (typeof war === "string") {
+			cachedWarId = war;
+			break;
+		}
+	}
+
+	const resolved = cachedWarId ?? (process.env.WARERA_WAR_ID ? String(process.env.WARERA_WAR_ID) : undefined);
+	assert(resolved, "expected a recent warDeclared event or WARERA_WAR_ID to test war.getById");
+	cachedWarId = resolved;
+	return cachedWarId;
+}
+
 const tests: EndpointTest[] = [
 	{
 		name: "company.getProductionBonus",
@@ -276,6 +314,213 @@ const tests: EndpointTest[] = [
 			assert(typeof value.tournament === "string", "expected string tournament");
 			assert(Array.isArray(value.participants), "expected participants array");
 			console.log("Received tournament team response:", value);
+		},
+	},
+	{
+		name: "tournament.getManyPaginated",
+		run: () => client.tournament.getManyPaginated({ limit: 50 }),
+		validate: (value) => {
+			assert(Array.isArray(value.items), "expected items array");
+			assert(value.nextCursor === undefined || typeof value.nextCursor === "string", "expected optional string nextCursor");
+			console.log(`Received ${value.items.length} tournaments`);
+		},
+	},
+	{
+		name: "tournament.getById",
+		run: async () => client.tournament.getById({ tournamentId: await getTournamentId() }),
+		validate: (value) => {
+			assert(isObject(value), "expected object response");
+			assert(typeof value._id === "string", "expected string _id");
+			assert(typeof value.name === "string", "expected string name");
+			assert(isObject(value.registered), "expected registered object");
+			console.log("Received tournament by ID response:", value);
+		},
+	},
+	{
+		name: "gameConfig.getMaxBountyRate",
+		run: () => client.gameConfig.getMaxBountyRate(),
+		validate: (value) => {
+			assert(typeof value === "number", "expected numeric max bounty rate");
+			console.log("Received max bounty rate:", value);
+		},
+	},
+	{
+		name: "mu.getReputationBuyStatus",
+		run: () => client.mu.getReputationBuyStatus({ muId: testIds.muId }),
+		validate: (value) => {
+			assert(isObject(value), "expected object response");
+			assert(typeof value.canBuy === "boolean", "expected boolean canBuy");
+			assert(typeof value.cost === "number", "expected numeric cost");
+			assert(typeof value.currentReputation === "number", "expected numeric currentReputation");
+			console.log("Received reputation buy status:", value);
+		},
+	},
+	{
+		name: "country.getUnrestData",
+		run: () => client.country.getUnrestData({ countryId }),
+		validate: (value) => {
+			assert(isObject(value), "expected object response");
+			assert(typeof value.bar === "number", "expected numeric bar");
+			assert(typeof value.barMax === "number", "expected numeric barMax");
+			assert(typeof value.isFull === "boolean", "expected boolean isFull");
+			console.log("Received unrest data:", value);
+		},
+	},
+	{
+		name: "countryDiplomacy.getByCountry",
+		run: () => client.countryDiplomacy.getByCountry({ countryId }),
+		validate: (value) => {
+			assert(isObject(value), "expected object response");
+			assert(value.swornEnemy === null || isObject(value.swornEnemy), "expected null or object swornEnemy");
+			assert(Array.isArray(value.defensivePacts), "expected defensivePacts array");
+			console.log("Received diplomacy:", value);
+		},
+	},
+	{
+		name: "shop.getLastGifts",
+		run: () => client.shop.getLastGifts(),
+		validate: (value) => {
+			assert(Array.isArray(value), "expected array response");
+			console.log(`Received ${value.length} last gifts`);
+		},
+	},
+	{
+		name: "shop.getSubscribedUsers",
+		run: () => client.shop.getSubscribedUsers(),
+		validate: (value) => {
+			assert(Array.isArray(value), "expected array response");
+			console.log(`Received ${value.length} subscribed users`);
+		},
+	},
+	{
+		name: "shop.getTopGiftGivers",
+		run: () => client.shop.getTopGiftGivers(),
+		validate: (value) => {
+			assert(Array.isArray(value), "expected array response");
+			console.log(`Received ${value.length} top gift givers`);
+		},
+	},
+	{
+		name: "search.searchUsers",
+		run: () => client.search.searchUsers({ searchText: "a" }),
+		validate: (value) => {
+			assert(Array.isArray(value), "expected array response");
+			if (value.length > 0) {
+				assert(typeof value[0] === "string", "expected string user id");
+			}
+			console.log(`Received ${value.length} user matches`);
+		},
+	},
+	{
+		name: "articleInteraction.getArticleLikers",
+		run: async () => client.articleInteraction.getArticleLikers({ articleId: await getArticleId() }),
+		validate: (value) => {
+			assert(Array.isArray(value), "expected array response");
+			console.log(`Received ${value.length} likers`);
+		},
+	},
+	{
+		name: "articleInteraction.getArticleDislikers",
+		run: async () => client.articleInteraction.getArticleDislikers({ articleId: await getArticleId() }),
+		validate: (value) => {
+			assert(Array.isArray(value), "expected array response");
+			console.log(`Received ${value.length} dislikers`);
+		},
+	},
+	{
+		name: "articleInteraction.getArticleTippers",
+		run: async () => client.articleInteraction.getArticleTippers({ articleId: await getArticleId() }),
+		validate: (value) => {
+			assert(Array.isArray(value), "expected array response");
+			console.log(`Received ${value.length} tippers`);
+		},
+	},
+	{
+		name: "articleInteraction.getArticleGemTippers",
+		run: async () => client.articleInteraction.getArticleGemTippers({ articleId: await getArticleId() }),
+		validate: (value) => {
+			assert(Array.isArray(value), "expected array response");
+			console.log(`Received ${value.length} gem tippers`);
+		},
+	},
+	{
+		name: "election.getElection",
+		run: async () => client.election.getElection({ electionId: await getElectionId() }),
+		validate: (value) => {
+			assert(isObject(value), "expected object response");
+			assert(typeof value._id === "string", "expected string _id");
+			assert(Array.isArray(value.candidates), "expected candidates array");
+			console.log("Received election by ID response:", value);
+		},
+	},
+	{
+		name: "itemTrading.getItemTrading",
+		run: () => client.itemTrading.getItemTrading({ itemCode: "cookedFish" }),
+		validate: (value) => {
+			assert(isObject(value), "expected object response");
+			assert(value.itemCode === "cookedFish", "expected matching itemCode");
+			assert(Array.isArray(value.values), "expected values array");
+			assert(Array.isArray(value.buyOrders), "expected buyOrders array");
+			assert(Array.isArray(value.sellOrders), "expected sellOrders array");
+			console.log("Received item trading response:", value);
+		},
+	},
+	{
+		name: "tradingOrder.getTopOrdersPerItemCode",
+		run: () => client.tradingOrder.getTopOrdersPerItemCode({ itemCodes: ["cookedFish"] }),
+		validate: (value) => {
+			assert(isObject(value), "expected object response keyed by item code");
+			const entry = value["cookedFish"];
+			if (entry) {
+				assert(Array.isArray(entry.buyOrders), "expected buyOrders array");
+				assert(Array.isArray(entry.sellOrders), "expected sellOrders array");
+			}
+			console.log("Received top orders per item code:", value);
+		},
+	},
+	{
+		name: "work.getStatsByWorker",
+		run: () => client.work.getStatsByWorker({ workerId: testIds.workerId }),
+		validate: (value) => {
+			assert(Array.isArray(value), "expected array response");
+			console.log("Received work stats by worker response:", value);
+		},
+	},
+	{
+		name: "giveaway.getManyPaginated",
+		run: () => client.giveaway.getManyPaginated({ limit: 5 }),
+		validate: (value) => {
+			assert(Array.isArray(value.items), "expected items array");
+			assert(value.nextCursor === undefined || typeof value.nextCursor === "string", "expected optional string nextCursor");
+			console.log(`Received ${value.items.length} giveaways`);
+		},
+	},
+	{
+		name: "sanction.getPaginated",
+		run: () => client.sanction.getPaginated({ limit: 5 }),
+		validate: (value) => {
+			assert(Array.isArray(value.items), "expected items array");
+			assert(value.nextCursor === undefined || typeof value.nextCursor === "string", "expected optional string nextCursor");
+			console.log(`Received ${value.items.length} sanctions`);
+		},
+	},
+	{
+		name: "mercenaryContractAuction.getActiveAuctions",
+		run: () => client.mercenaryContractAuction.getActiveAuctions(),
+		validate: (value) => {
+			assert(Array.isArray(value.items), "expected items array");
+			console.log(`Received ${value.items.length} active mercenary auctions`);
+		},
+	},
+	{
+		name: "war.getById",
+		run: async () => client.war.getById({ warId: await getWarId() }),
+		validate: (value) => {
+			assert(isObject(value), "expected object response");
+			assert(typeof value._id === "string", "expected string _id");
+			assert(isObject(value.attacker), "expected attacker object");
+			assert(isObject(value.defender), "expected defender object");
+			console.log("Received war by ID response:", value);
 		},
 	},
 ];

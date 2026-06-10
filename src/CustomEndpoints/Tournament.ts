@@ -39,6 +39,23 @@ export type TournamentGetLastTournamentResponse = {
 	createdAt: string;
 	updatedAt: string;
 	__v: number;
+	winnerTournamentTeam?: string;
+};
+
+export type Tournament = TournamentGetLastTournamentResponse;
+
+export type TournamentGetByIdInput = {
+	tournamentId: string;
+};
+
+export type TournamentGetManyPaginatedInput = {
+	limit?: number;
+	cursor?: string;
+};
+
+export type TournamentGetManyPaginatedResponse = {
+	items: Tournament[];
+	nextCursor?: string;
 };
 
 export type TournamentTeamGetByIdInput = {
@@ -68,6 +85,14 @@ export type TournamentTeam = {
 export type TournamentCustomEndpoints = {
 	"tournament.getLastTournament": {
 		output: TournamentGetLastTournamentResponse;
+	};
+	"tournament.getById": {
+		input: TournamentGetByIdInput;
+		output: Tournament;
+	};
+	"tournament.getManyPaginated": {
+		input: TournamentGetManyPaginatedInput;
+		output: TournamentGetManyPaginatedResponse;
 	};
 	"tournamentTeam.getById": {
 		input: TournamentTeamGetByIdInput;

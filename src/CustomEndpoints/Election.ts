@@ -35,9 +35,17 @@ export type ElectionGetElectionsResponse = {
 	nextCursor?: string;
 };
 
+export type ElectionGetElectionInput = {
+	electionId: string;
+};
+
 export type ElectionCustomEndpoints = {
 	"election.getElections": {
 		input: ElectionGetElectionsInput;
 		output: ElectionGetElectionsResponse;
+	};
+	"election.getElection": {
+		input: ElectionGetElectionInput;
+		output: ElectionListItem;
 	};
 };
